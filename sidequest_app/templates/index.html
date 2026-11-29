@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SIDEQUEST — Daily Weather Quests</title>
+  <style>
+    /* STRICT 2-COLOR, ZERO-SHADOW EDITORIAL DESIGN SYSTEM */
+    :root {
+      --bg: #F7F5F0;
+      --ink: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 0;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-height: 44px;
+      padding: 10px 16px;
+    }
+
+    button.solid {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input, textarea {
+      padding: 10px 12px;
+      width: 100%;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ---------------- ONBOARDING SCREEN ---------------- */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 460px;
+      border: 2px solid var(--ink);
+      padding: 28px 24px;
+    }
+
+    .brand {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .tagline {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 16px;
+    }
+    .auth-tabs button:first-child { border-right: none; }
+
+    .error-banner {
+      border: 2px dashed var(--ink);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    /* ---------------- MAIN APP LAYOUT ---------------- */
+    #app-screen {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 72px;
+    }
+
+    header.topbar {
+      border-bottom: 2px solid var(--ink);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo-sm {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid var(--ink);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .pill.inv {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Weather & Location Strip */
+    .weather-strip {
+      border-bottom: 2px solid var(--ink);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .weather-info {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .weather-temp {
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .weather-meta {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .loc-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .loc-controls input {
+      width: 175px;
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    /* Desktop Grid vs Mobile Tabs */
+    .main-grid {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      border: 2px solid var(--ink);
+      padding: 18px;
+      background: var(--bg);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Budget Filter Row */
+    .budget-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .budget-bar button {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Quest Cards */
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quest-card {
+      border: 2px solid var(--ink);
+      padding: 16px;
+    }
+
+    .quest-card.done {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .quest-card.done .pill {
+      border-color: var(--bg);
+      color: var(--bg);
+    }
+
+    .quest-card.done .pill.inv {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .quest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .quest-title {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .quest-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    /* Leaderboard */
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid var(--ink);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .lb-row.me {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Proof Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .proof-card {
+      border: 2px solid var(--ink);
+    }
+
+    .proof-img {
+      display: block;
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .proof-body {
+      padding: 12px;
+    }
+
+    .proof-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .proof-title {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .proof-cap {
+      font-size: 13px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* Squad Chat */
+    .chat-log {
+      height: 290px;
+      overflow-y: auto;
+      border: 2px solid var(--ink);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chat-msg {
+      border: 2px solid var(--ink);
+      padding: 8px 10px;
+      max-width: 88%;
+      align-self: flex-start;
+      font-size: 14px;
+      line-height: 1.38;
+    }
+
+    .chat-msg.mine {
+      align-self: flex-end;
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .chat-msg.sys {
+      align-self: stretch;
+      max-width: 100%;
+      border-style: dashed;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .chat-author {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Photo Submission Modal */
+    #modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.72);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      padding: 22px;
+    }
+
+    .modal-preview {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border: 2px solid var(--ink);
+      margin-top: 10px;
+    }
+
+    /* Mobile Bottom Tab Bar (Hidden on PC) */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-top: 2px solid var(--ink);
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .mobile-nav button {
+      border: none;
+      border-right: 2px solid var(--ink);
+      min-height: 54px;
+      font-size: 12px;
+      padding: 8px 4px;
+    }
+
+    .mobile-nav button:last-child { border-right: none; }
+
+    @media (max-width: 840px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .mobile-nav { display: grid; }
+      .tab-section { display: none; }
+      .tab-section.active-tab { display: block; }
+      .loc-controls { width: 100%; }
+      .loc-controls input { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ONBOARDING: CREATE OR JOIN SQUAD CODE -->
+  <section id="auth-screen">
+    <div class="auth-box">
+      <div class="brand">SIDEQUEST.</div>
+      <p class="tagline">
+        Daily location &amp; weather sidequests ($0 to $50). Share a Squad Code, upload photo proof for points, and talk trash in chat.
+      </p>
+
+      <div id="auth-error" class="error-banner hidden"></div>
+
+      <div class="auth-tabs">
+        <button id="tab-create" class="solid" type="button">Create Squad</button>
+        <button id="tab-join" type="button">Join Code</button>
+      </div>
+
+      <div class="field">
+        <label for="auth-username">Your Name</label>
+        <input id="auth-username" type="text" maxlength="24" placeholder="e.g. Charles" autocomplete="nickname" />
+      </div>
+
+      <div class="field" id="squad-name-wrap">
+        <label for="auth-squad-name">Squad Name</label>
+        <input id="auth-squad-name" type="text" maxlength="24" placeholder="e.g. Weekend Crew" />
+      </div>
+
+      <div class="field hidden" id="squad-code-wrap">
+        <label for="auth-squad-code">Friend's Squad Code</label>
+        <input id="auth-squad-code" type="text" maxlength="12" placeholder="e.g. K9P4X2" style="text-transform:uppercase; font-weight:800; letter-spacing:0.12em;" />
+      </div>
+
+      <button id="auth-submit" class="solid" type="button" style="width:100%;">Create Squad &amp; Get Quests</button>
+    </div>
+  </section>
+
+  <!-- 2. MAIN APP -->
+  <div id="app-screen" class="hidden">
+    <header class="topbar">
+      <div class="top-left">
+        <span class="logo-sm">SIDEQUEST.</span>
+        <span class="pill inv" id="hdr-code">CODE: ------</span>
+        <span class="pill" id="hdr-user">PLAYER</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-copy-code" class="btn-sm" type="button">Copy Code</button>
+        <button id="btn-switch" class="btn-sm" type="button">Switch Squad</button>
+      </div>
+    </header>
+
+    <div class="weather-strip">
+      <div class="weather-info">
+        <span class="weather-temp" id="w-temp">--°F</span>
+        <span class="weather-meta" id="w-desc">LOCATING WEATHER...</span>
+      </div>
+      <div class="loc-controls">
+        <input id="city-input" type="text" placeholder="Change city (e.g. Chicago)" />
+        <button id="btn-city" class="btn-sm solid" type="button">Set City</button>
+        <button id="btn-gps" class="btn-sm" type="button">Use GPS</button>
+      </div>
+    </div>
+
+    <main class="main-grid">
+      <!-- LEFT COLUMN: DAILY QUESTS + PROOF FEED -->
+      <div class="col-stack">
+        <section class="panel tab-section active-tab" data-tab="quests">
+          <div class="panel-head">
+            <span class="panel-title">Today's Sidequests</span>
+            <span class="pill" id="quest-date">TODAY</span>
+          </div>
+
+          <div class="budget-bar" id="budget-bar">
+            <button data-tier="all" class="solid" type="button">All ($0–$50)</button>
+            <button data-tier="0" type="button">$0 Free</button>
+            <button data-tier="10" type="button">Up to $10</button>
+            <button data-tier="25" type="button">Up to $25</button>
+            <button data-tier="50" type="button">Up to $50</button>
+          </div>
+
+          <div class="quest-list" id="quest-list"></div>
+        </section>
+
+        <section class="panel tab-section" data-tab="feed">
+          <div class="panel-head">
+            <span class="panel-title">Photo Proof Feed</span>
+            <span class="pill" id="feed-count">0 PROOFS</span>
+          </div>
+          <div class="feed-list" id="feed-list"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: LEADERBOARD + SQUAD CHAT -->
+      <div class="col-stack">
+        <section class="panel tab-section" data-tab="board">
+          <div class="panel-head">
+            <span class="panel-title">Squad Leaderboard</span>
+            <span class="pill inv" id="squad-title-pill">SQUAD</span>
+          </div>
+          <div class="lb-list" id="lb-list"></div>
+        </section>
+
+        <section class="panel tab-section" data-tab="chat">
+          <div class="panel-head">
+            <span class="panel-title">Squad Chat</span>
+            <span class="pill">LIVE</span>
+          </div>
+          <div class="chat-log" id="chat-log"></div>
+          <form class="chat-form" id="chat-form">
+            <input id="chat-input" type="text" maxlength="400" placeholder="Message your squad..." autocomplete="off" />
+            <button class="solid" type="submit">Send</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-nav" id="mobile-nav">
+      <button data-tab="quests" class="solid" type="button">Quests</button>
+      <button data-tab="feed" type="button">Proofs</button>
+      <button data-tab="board" type="button">Ranks</button>
+      <button data-tab="chat" type="button">Chat</button>
+    </nav>
+  </div>
+
+  <!-- PHOTO PROOF UPLOAD MODAL -->
+  <div id="modal-backdrop" class="hidden">
+    <div class="modal">
+      <div class="panel-head">
+        <span class="panel-title">Upload Photo Proof</span>
+        <button id="modal-close" class="btn-sm" type="button">Close</button>
+      </div>
+      <div id="modal-quest-title" style="font-size:18px; font-weight:900; margin-bottom:4px;"></div>
+      <div id="modal-quest-pts" class="pill inv" style="margin-bottom:14px;">+100 PTS</div>
+      <div id="modal-error" class="error-banner hidden"></div>
+
+      <div class="field">
+        <label for="proof-file">Photo Proof (Required — Camera or Gallery)</label>
+        <input id="proof-file" type="file" accept="image/*" capture="environment" />
+        <img id="proof-preview" class="modal-preview hidden" alt="Proof preview" />
+      </div>
+
+      <div class="field">
+        <label for="proof-caption">Caption (Optional)</label>
+        <input id="proof-caption" type="text" maxlength="200" placeholder="How did the sidequest go?" />
+      </div>
+
+      <button id="proof-submit" class="solid" type="button" style="width:100%;">Submit Photo &amp; Claim Points</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      authMode: 'create',
+      username: localStorage.getItem('sq_username') || '',
+      squadCode: localStorage.getItem('sq_code') || '',
+      squadName: localStorage.getItem('sq_name') || '',
+      weather: { city: 'Your Area', temp_f: '--', condition: 'Loading', bucket: 'cloudy' },
+      budgetFilter: 'all',
+      quests: [],
+      lastChatId: 0,
+      activeQuestForProof: null,
+      compressedBlob: null,
+      pollTimer: null
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showAuthError(msg) {
+      const el = $('auth-error');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function showModalError(msg) {
+      const el = $('modal-error');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      showAuthError('');
+      $('tab-create').classList.toggle('solid', mode === 'create');
+      $('tab-join').classList.toggle('solid', mode === 'join');
+      $('squad-name-wrap').classList.toggle('hidden', mode !== 'create');
+      $('squad-code-wrap').classList.toggle('hidden', mode !== 'join');
+      $('auth-submit').textContent = mode === 'create'
+        ? 'Create Squad & Get Quests'
+        : 'Join Squad Code';
+    }
+
+    $('tab-create').addEventListener('click', () => setAuthMode('create'));
+    $('tab-join').addEventListener('click', () => setAuthMode('join'));
+
+    $('auth-submit').addEventListener('click', async () => {
+      showAuthError('');
+      const username = $('auth-username').value.trim();
+      const btn = $('auth-submit');
+      btn.disabled = true;
+      try {
+        let res;
+        if (state.authMode === 'create') {
+          res = await fetch('/api/squad/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, squad_name: $('auth-squad-name').value.trim() })
+          });
+        } else {
+          res = await fetch('/api/squad/join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, code: $('auth-squad-code').value.trim() })
+          });
+        }
+        const data = await res.json();
+        if (!data.ok) {
+          showAuthError(data.error || 'Could not enter squad.');
+          return;
+        }
+        state.username = data.username;
+        state.squadCode = data.code;
+        state.squadName = data.squad_name;
+        localStorage.setItem('sq_username', state.username);
+        localStorage.setItem('sq_code', state.squadCode);
+        localStorage.setItem('sq_name', state.squadName);
+        enterApp();
+      } catch (e) {
+        showAuthError('Network error connecting to Sidequest server.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('btn-switch').addEventListener('click', () => {
+      clearInterval(state.pollTimer);
+      localStorage.removeItem('sq_code');
+      state.squadCode = '';
+      state.lastChatId = 0;
+      $('chat-log').innerHTML = '';
+      $('app-screen').classList.add('hidden');
+      $('auth-screen').classList.remove('hidden');
+      $('auth-username').value = state.username;
+    });
+
+    $('btn-copy-code').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(state.squadCode);
+        $('btn-copy-code').textContent = 'COPIED!';
+        setTimeout(() => { $('btn-copy-code').textContent = 'Copy Code'; }, 1500);
+      } catch {
+        prompt('Share this Squad Code with friends:', state.squadCode);
+      }
+    });
+
+    async function loadWeather(params = {}) {
+      const qs = new URLSearchParams(params).toString();
+      try {
+        const res = await fetch('/api/weather' + (qs ? '?' + qs : ''));
+        const data = await res.json();
+        if (!data.ok) {
+          alert(data.error || 'Location not found.');
+          return;
+        }
+        state.weather = data.weather;
+        localStorage.setItem('sq_weather_city', state.weather.city);
+        renderWeather();
+        await refreshSquadState();
+      } catch {}
+    }
+
+    function renderWeather() {
+      const w = state.weather;
+      $('w-temp').textContent = `${w.temp_f}°F`;
+      $('w-desc').textContent = `${w.condition}  •  ${w.city}  •  ${w.bucket} MODE`;
+    }
+
+    $('btn-city').addEventListener('click', () => {
+      const city = $('city-input').value.trim();
+      if (city) {
+        loadWeather({ city });
+        $('city-input').value = '';
+      }
+    });
+
+    $('city-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('btn-city').click();
+    });
+
+    $('btn-gps').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        alert('GPS not supported in this browser — type your city instead.');
+        return;
+      }
+      $('w-desc').textContent = 'GETTING GPS LOCATION...';
+      navigator.geolocation.getCurrentPosition(
+        pos => loadWeather({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        () => {
+          alert('GPS blocked (common on phone over local HTTP). Type your city in the box instead!');
+          renderWeather();
+        },
+        { timeout: 8000 }
+      );
+    });
+
+    async function refreshSquadState() {
+      if (!state.squadCode) return;
+      const qs = new URLSearchParams({
+        username: state.username,
+        bucket: state.weather.bucket || 'cloudy',
+        city: state.weather.city || 'Your Area'
+      });
+      try {
+        const res = await fetch(`/api/squad/${encodeURIComponent(state.squadCode)}/state?${qs}`);
+        const data = await res.json();
+        if (!data.ok) return;
+
+        $('hdr-code').textContent = `CODE: ${data.squad.code}`;
+        $('hdr-user').textContent = state.username;
+        $('squad-title-pill').textContent = data.squad.name;
+        $('quest-date').textContent = data.date;
+
+        state.quests = data.quests;
+        renderQuests();
+        renderLeaderboard(data.leaderboard);
+        renderFeed(data.feed);
+      } catch {}
+    }
+
+    function renderQuests() {
+      const list = $('quest-list');
+      list.innerHTML = '';
+      const filtered = state.budgetFilter === 'all'
+        ? state.quests
+        : state.quests.filter(q => String(q.tier) === state.budgetFilter);
+
+      filtered.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'quest-card' + (q.completed ? ' done' : '');
+
+        const top = document.createElement('div');
+        top.className = 'quest-top';
+
+        const pPrice = document.createElement('span');
+        pPrice.className = 'pill inv';
+        pPrice.textContent = q.price_label;
+
+        const pPts = document.createElement('span');
+        pPts.className = 'pill';
+        pPts.textContent = q.completed ? `COMPLETED +${q.points} PTS` : `+${q.points} PTS`;
+
+        top.append(pPrice, pPts);
+
+        const title = document.createElement('div');
+        title.className = 'quest-title';
+        title.textContent = q.title;
+
+        const desc = document.createElement('div');
+        desc.className = 'quest-desc';
+        desc.textContent = q.description;
+
+        card.append(top, title, desc);
+
+        if (!q.completed) {
+          const btn = document.createElement('button');
+          btn.className = 'solid';
+          btn.type = 'button';
+          btn.textContent = 'Upload Photo Proof';
+          btn.addEventListener('click', () => openProofModal(q));
+          card.appendChild(btn);
+        }
+        list.appendChild(card);
+      });
+    }
+
+    function renderLeaderboard(rows) {
+      const el = $('lb-list');
+      el.innerHTML = '';
+      rows.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'lb-row' + (r.username.toLowerCase() === state.username.toLowerCase() ? ' me' : '');
+
+        const left = document.createElement('span');
+        left.textContent = `#${r.rank}  ${r.username} (${r.quests_done} done)`;
+
+        const right = document.createElement('span');
+        right.textContent = `${r.points} PTS`;
+
+        row.append(left, right);
+        el.appendChild(row);
+      });
+    }
+
+    function renderFeed(items) {
+      const el = $('feed-list');
+      $('feed-count').textContent = `${items.length} PROOF${items.length === 1 ? '' : 'S'}`;
+      el.innerHTML = '';
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.style.fontSize = '14px';
+        empty.textContent = 'No completed sidequests yet. Upload the first photo proof to take #1!';
+        el.appendChild(empty);
+        return;
+      }
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'proof-card';
+
+        const img = document.createElement('img');
+        img.className = 'proof-img';
+        img.src = it.photo_url;
+        img.alt = it.quest_title;
+        img.loading = 'lazy';
+
+        const body = document.createElement('div');
+        body.className = 'proof-body';
+
+        const meta = document.createElement('div');
+        meta.className = 'proof-meta';
+        const who = document.createElement('span');
+        who.textContent = it.username;
+        const pts = document.createElement('span');
+        pts.textContent = `${it.budget_tier === 0 ? '$0' : '$' + it.budget_tier}  •  +${it.points} PTS`;
+        meta.append(who, pts);
+
+        const title = document.createElement('div');
+        title.className = 'proof-title';
+        title.textContent = it.quest_title;
+
+        body.append(meta, title);
+        if (it.caption) {
+          const cap = document.createElement('div');
+          cap.className = 'proof-cap';
+          cap.textContent = it.caption;
+          body.appendChild(cap);
+        }
+
+        card.append(img, body);
+        el.appendChild(card);
+      });
+    }
+
+    $('budget-bar').querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.budgetFilter = btn.dataset.tier;
+        $('budget-bar').querySelectorAll('button').forEach(b => b.classList.toggle('solid', b === btn));
+        renderQuests();
+      });
+    });
+
+    function openProofModal(quest) {
+      state.activeQuestForProof = quest;
+      state.compressedBlob = null;
+      showModalError('');
+      $('modal-quest-title').textContent = quest.title;
+      $('modal-quest-pts').textContent = `${quest.price_label}  •  +${quest.points} PTS`;
+      $('proof-file').value = '';
+      $('proof-caption').value = '';
+      $('proof-preview').classList.add('hidden');
+      $('modal-backdrop').classList.remove('hidden');
+    }
+
+    $('modal-close').addEventListener('click', () => $('modal-backdrop').classList.add('hidden'));
+
+    $('proof-file').addEventListener('change', e => {
+      showModalError('');
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1200;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => {
+            state.compressedBlob = blob || file;
+            $('proof-preview').src = URL.createObjectURL(state.compressedBlob);
+            $('proof-preview').classList.remove('hidden');
+          }, 'image/jpeg', 0.84);
+        };
+        img.onerror = () => showModalError('Invalid image file selected.');
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('proof-submit').addEventListener('click', async () => {
+      showModalError('');
+      const q = state.activeQuestForProof;
+      if (!q) return;
+      if (!state.compressedBlob) {
+        showModalError('Please take or select a photo first!');
+        return;
+      }
+      const btn = $('proof-submit');
+      btn.disabled = true;
+      btn.textContent = 'Uploading Proof...';
+      try {
+        const fd = new FormData();
+        fd.append('username', state.username);
+        fd.append('quest_id', q.id);
+        fd.append('quest_title', q.title);
+        fd.append('budget_tier', String(q.tier));
+        fd.append('caption', $('proof-caption').value.trim());
+        fd.append('photo', state.compressedBlob, 'proof.jpg');
+
+        const res = await fetch(`/api/squad/${encodeURIComponent(state.squadCode)}/submit`, {
+          method: 'POST',
+          body: fd
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showModalError(data.error || 'Upload failed.');
+          return;
+        }
+        $('modal-backdrop').classList.add('hidden');
+        await refreshSquadState();
+        await pollChat();
+      } catch {
+        showModalError('Network error while uploading photo.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Photo & Claim Points';
+      }
+    });
+
+    function appendChatMessages(msgs) {
+      if (!msgs.length) return;
+      const log = $('chat-log');
+      msgs.forEach(m => {
+        if (m.id <= state.lastChatId) return;
+        state.lastChatId = m.id;
+        const div = document.createElement('div');
+        if (m.is_system) {
+          div.className = 'chat-msg sys';
+          div.textContent = m.message;
+        } else {
+          const isMine = m.username.toLowerCase() === state.username.toLowerCase();
+          div.className = 'chat-msg' + (isMine ? ' mine' : '');
+          const who = document.createElement('div');
+          who.className = 'chat-author';
+          who.textContent = m.username;
+          const txt = document.createElement('div');
+          txt.textContent = m.message;
+          div.append(who, txt);
+        }
+        log.appendChild(div);
+      });
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function pollChat() {
+      if (!state.squadCode) return;
+      try {
+        const res = await fetch(`/api/squad/${encodeURIComponent(state.squadCode)}/chat?after=${state.lastChatId}`);
+        const data = await res.json();
+        if (data.ok) appendChatMessages(data.messages);
+      } catch {}
+    }
+
+    $('chat-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const input = $('chat-input');
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = '';
+      try {
+        const res = await fetch(`/api/squad/${encodeURIComponent(state.squadCode)}/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: state.username, message })
+        });
+        const data = await res.json();
+        if (data.ok) appendChatMessages([data.message]);
+      } catch {}
+    });
+
+    $('mobile-nav').querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        $('mobile-nav').querySelectorAll('button').forEach(b => b.classList.toggle('solid', b === btn));
+        document.querySelectorAll('.tab-section').forEach(sec => {
+          sec.classList.toggle('active-tab', sec.dataset.tab === tab);
+        });
+        if (tab === 'chat') {
+          const log = $('chat-log');
+          log.scrollTop = log.scrollHeight;
+        }
+      });
+    });
+
+    async function enterApp() {
+      $('auth-screen').classList.add('hidden');
+      $('app-screen').classList.remove('hidden');
+      state.lastChatId = 0;
+      $('chat-log').innerHTML = '';
+
+      const savedCity = localStorage.getItem('sq_weather_city');
+      await loadWeather(savedCity ? { city: savedCity } : {});
+      await pollChat();
+
+      clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(() => {
+        pollChat();
+        refreshSquadState();
+      }, 3000);
+    }
+
+    (async () => {
+      if (state.username && state.squadCode) {
+        try {
+          const res = await fetch(`/api/squad/${encodeURIComponent(state.squadCode)}/state?username=${encodeURIComponent(state.username)}`);
+          const data = await res.json();
+          if (data.ok) { enterApp(); return; }
+        } catch {}
+      }
+      $('auth-username').value = state.username;
+    })();
+  </script>
+</body>
+</html>
